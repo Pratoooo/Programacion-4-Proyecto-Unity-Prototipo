@@ -14,16 +14,15 @@ public class UIManager : MonoBehaviour
     private int currentScore = 0;
     private bool isGameOver = false;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        Time.timeScale = 1f;
         timeSlider.maxValue = 30f;
         timeSlider.value = 30f;
         restartButton.SetActive(false);
-
+        UpdateScoreUI();
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (!isGameOver)
@@ -36,17 +35,41 @@ public class UIManager : MonoBehaviour
             }
             else
             {
+                // SE QUEDÓ SIN TIEMPO (PERDIÓ)
                 timeRemaining = 0;
-                isGameOver = true;
-                restartButton.SetActive(true);
+                timeText.text = "GAME OVER"; // Cambiamos el texto del tiempo por Game Over
+                timeSlider.value = 0;
+                TerminarJuego();
             }
         }
-
     }
+
     public void AddScore(int points)
     {
+        if (isGameOver) return;
+
         currentScore += points;
+        UpdateScoreUI();
+
+        // NUEVA REGLA: SI LLEGA A 50 PUNTOS O MÁS, ¡GANA!
+        if (currentScore >= 50)
+        {
+            scoreText.text = "¡GANASTE! (50 PTS)";
+            TerminarJuego();
+        }
+    }
+
+    void UpdateScoreUI()
+    {
         scoreText.text = "SCORE: " + currentScore.ToString("D3");
+    }
+
+    // Una función interna para no repetir código al pausar
+    void TerminarJuego()
+    {
+        isGameOver = true;
+        restartButton.SetActive(true); // Muestra el botón de reiniciar
+        Time.timeScale = 0f;           // Pausa el juego por completo
     }
 
     public void RestartGame()
